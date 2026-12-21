@@ -426,11 +426,29 @@ local function build(rows)
     table.sort(list, function(a, b) return a.u < b.u end)
     return list
 end
+-- VIP HOLD (Dec 21, 2026): the relay sends the Roblox names to watch for (its answer to /pv/report). While the radar
+-- holds this server's big egg for a VIP, this bot stays (hop/next says stay) and tells the relay as soon as one of
+-- those names is in the server (vip = true): then the egg is never shown to anyone else.
+local WATCH = {}
+local function vipHere()
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= player and WATCH[string.lower(p.Name)] then return true end
+    end
+    return false
+end
+local vipKick = false
+Players.PlayerAdded:Connect(function(p) if WATCH[string.lower(p.Name)] then vipKick = true end end)
 local function post(list)
-    local code = call("POST", RELAY .. "/pv/report", {
+    local code, d = call("POST", RELAY .. "/pv/report", {
         uid = tostring(player.UserId), name = player.Name, placeId = PLACE, jobId = JOB, eggs = list, players = #Players:GetPlayers(),
+        vip = vipHere(),
     })
     if code == 200 then sent = {}; for _, e in ipairs(list) do sent[e.u] = e end end
+    if type(d) == "table" and type(d.watch) == "table" then
+        local w = {}
+        for _, n in ipairs(d.watch) do if type(n) == "string" then w[string.lower(n)] = true end end
+        WATCH = w
+    end
     return code
 end
 
@@ -458,8 +476,9 @@ task.spawn(function()
                 local list = build(rows)
                 local ids = {}
                 for _, e in ipairs(list) do ids[#ids + 1] = e.u end
-                local sig = table.concat(ids, "|")
-                if sig ~= lastSig or os.clock() - lastSent >= REPORT_EVERY then
+                local sig = table.concat(ids, "|") .. (vipHere() and "|vip" or "")
+                if sig ~= lastSig or vipKick or os.clock() - lastSent >= REPORT_EVERY then
+                    vipKick = false
                     local code = post(list)
                     if code == 200 then
                         lastSig, lastSent, reportedOnce = sig, os.clock(), true
@@ -572,9 +591,11 @@ task.spawn(function()
             end
         elseif rc == 200 and d and d.stay then
             fails = 0
+            if holding and d.vipHold then holding = false end   -- say it again: why it stays changed
             if not holding then
                 holding = true
-                status(d.stopped and "the owner set this bot to stop hopping: staying and reporting"
+                status(d.vipHold and "holding this server's big egg for the VIP: staying a few seconds"
+                    or d.stopped and "the owner set this bot to stop hopping: staying and reporting"
                     or d.cooling and "teleports kept failing: staying here for a while"
                     or "nothing worth hunting this wave: staying here and watching")
             end
