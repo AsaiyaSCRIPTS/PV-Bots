@@ -303,6 +303,7 @@ local function collect()
                                 k = asset and weight(id, scale) or nil,
                                 s = scale, m = mutationNames(muts),
                                 b = asset and tonumber(asset.EarningRate) or nil,
+                                st = state,   -- "Slot" (spawned this wave) or "Dropped" (lying on the ground, can be an old wave's egg)
                             })
                         end
                     end
@@ -421,7 +422,7 @@ local function build(rows)
     for _, r in pairs(now) do
         local v = tonumber(r.v)
         if v and (v < 0 or v ~= v or v == math.huge or v >= 1e18) then v = nil end
-        list[#list + 1] = { u = r.u, n = r.n, t = r.t, v = v or 0, k = r.k, s = r.s, m = r.m, z = r.z, b = r.b }
+        list[#list + 1] = { u = r.u, n = r.n, t = r.t, v = v or 0, k = r.k, s = r.s, m = r.m, z = r.z, b = r.b, st = r.st }
     end
     table.sort(list, function(a, b) return a.u < b.u end)
     return list
