@@ -12,12 +12,12 @@ Two bot scripts for the KINZARO radar (relay.worst.homes), to compare.
 Bots keep using the usual line. While the test runs, `PV-Radar` hands bot mode over to `Test-Bot.lua`:
 
 ```lua
-getgenv().PV_BOT = true; loadstring(game:HttpGet("https://raw.githubusercontent.com/AsaiyaSCRIPTS/W-LOADER/refs/heads/main/PV-Radar"))()
+getgenv().Kinzaro_BOT = true; loadstring(game:HttpGet("https://raw.githubusercontent.com/AsaiyaSCRIPTS/W-LOADER/refs/heads/main/PV-Radar"))()
 ```
 
-To run our own bot instead, add `getgenv().PV_BOT_SCRIPT = "current"` before it, or load `Current-Bot.lua`.
+To run our own bot instead, add `getgenv().Kinzaro_BOT_SCRIPT = "current"` before it, or load `Current-Bot.lua`.
 
-Options for both: `getgenv().PV_BOT_HOP = false` (stay in one server), `getgenv().PV_BOT_LIGHT = false` (keep drawing the game).
+Options for both: `getgenv().Kinzaro_BOT_HOP = false` (stay in one server), `getgenv().Kinzaro_BOT_LIGHT = false` (keep drawing the game). The old `PV_BOT` names still work.
 
 ## Ending the test
 

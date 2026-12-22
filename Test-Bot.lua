@@ -7,8 +7,9 @@
 --   /pv/report        the eggs of this server, the WHOLE list (so the radar can tell when an egg is robbed)
 --   /pv/hop/next      where to go: stay (no hunt) / a server / fetch Roblox's server list page / wait
 --   /pv/hop/release   a teleport that failed, with Roblox's reason (shown on the Bots tab)
--- Options (before the loadstring):  getgenv().PV_BOT_HOP = false  stay in one server
---                                   getgenv().PV_BOT_LIGHT = false keep drawing the game
+-- Options (before the loadstring):  getgenv().Kinzaro_BOT_HOP = false  stay in one server
+--                                   getgenv().Kinzaro_BOT_LIGHT = false keep drawing the game
+--                                   (the old PV_BOT_HOP / PV_BOT_LIGHT names still work)
 
 local RS = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
