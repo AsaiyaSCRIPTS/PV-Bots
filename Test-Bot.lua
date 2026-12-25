@@ -563,6 +563,21 @@ local function teleportTo(job)
     return false
 end
 
+-- Dec 25: BUTTERFLY BLOOM. The game fires RE/LiveEvents/Began("ButterflyBloom", duration) on every client.
+-- Tell the relay; it posts ONE alert for all bots (after 2 bots agree), and the IMPACT - SAE bot sends it to Discord.
+task.spawn(function()
+    local net = RS:WaitForChild("Packages", 30)
+    net = net and net:WaitForChild("Networking", 30)
+    local remote = net and net:WaitForChild("RE/LiveEvents/Began", 30)
+    if not (remote and remote:IsA("RemoteEvent")) then return end
+    remote.OnClientEvent:Connect(function(name, duration)
+        if tostring(name) ~= "ButterflyBloom" then return end
+        task.spawn(function()
+            pcall(api, "/pv/hop/event", { event = "butterfly", duration = tonumber(duration) or 300 })
+        end)
+    end)
+end)
+
 status("PV test bot | server " .. JOB .. " | light mode " .. (renderOff and "on" or "off"))
 task.spawn(function()
     -- 1) arrived: tell the relay (it counts the hop and reserves this server)
