@@ -578,6 +578,32 @@ task.spawn(function()
     end)
 end)
 
+-- Dec 30: ALIEN TIDAL SURGE + SLICK RICK. The game sets Workspace.TidalSurgeStartedAt (when the flood began) and
+-- Workspace.BlackMarketLeavesAt (when Rick leaves), both server time, and clears them when it is over. Reads those attributes only.
+-- 0 tells the relay "this server is watched, nothing here", so it knows how many servers had it.
+task.spawn(function()
+    local function read(name) return math.floor(tonumber(workspace:GetAttribute(name)) or 0) end
+    local function tell(event)
+        if event == "rick" then
+            pcall(api, "/pv/hop/event", { event = "rick", jobId = JOB, leaves = read("BlackMarketLeavesAt") })
+        else
+            pcall(api, "/pv/hop/event", { event = "tidal", jobId = JOB, started = read("TidalSurgeStartedAt") })
+        end
+    end
+    workspace:GetAttributeChangedSignal("TidalSurgeStartedAt"):Connect(function()
+        if running and read("TidalSurgeStartedAt") > 0 then task.spawn(tell, "tidal") end
+    end)
+    workspace:GetAttributeChangedSignal("BlackMarketLeavesAt"):Connect(function()
+        if running and read("BlackMarketLeavesAt") > 0 then task.spawn(tell, "rick") end
+    end)
+    task.wait(5 + math.random() * 10)
+    while running do
+        tell("tidal")
+        if read("BlackMarketLeavesAt") > 0 then tell("rick") end
+        task.wait(300)
+    end
+end)
+
 status("PV test bot | server " .. JOB .. " | light mode " .. (renderOff and "on" or "off"))
 task.spawn(function()
     -- 1) arrived: tell the relay (it counts the hop and reserves this server)
