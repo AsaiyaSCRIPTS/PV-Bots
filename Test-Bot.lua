@@ -604,6 +604,42 @@ task.spawn(function()
     end
 end)
 
+-- Dec 31: EVERY EGG for the Discord zone boards (Common to Divine). Once per wave: how many of each egg SPAWNED on this server's map
+-- (state "Slot"; dropped eggs can be an old wave's). Separate from the radar report above, which stays Secret and up.
+task.spawn(function()
+    if type(EggState) ~= "table" or type(EggState.ReadFieldEggs) ~= "function" then return end
+    local function counts()
+        local ok, snap = pcall(EggState.ReadFieldEggs)
+        if not ok or type(snap) ~= "table" or type(snap.Records) ~= "table" then return nil end
+        local out, any = {}, false
+        for _, rec in pairs(snap.Records) do
+            if type(rec) == "table" and tostring(rec.State) == "Slot" then
+                local asset, id = findAsset(rec.AssetCategory)
+                if asset then
+                    local name = tostring(asset.DisplayName or id)
+                    out[name] = (out[name] or 0) + 1
+                    any = true
+                end
+            end
+        end
+        return any and out or nil
+    end
+    local doneWave = -1
+    task.wait(8)   -- eggs still loading after a join
+    while running do
+        local t = workspace:GetServerTimeNow()
+        local wave, into = math.floor(t / 300), t % 300
+        if wave ~= doneWave and into >= 12 and into <= 280 then   -- 12 s: the last wave's eggs are gone by then
+            local eggs = counts()
+            if eggs then
+                local ok, code = pcall(api, "/pv/hop/event", { event = "eggs", jobId = JOB, eggs = eggs })
+                if ok and code == 200 then doneWave = wave else task.wait(15) end
+            end
+        end
+        task.wait(2)
+    end
+end)
+
 status("PV test bot | server " .. JOB .. " | light mode " .. (renderOff and "on" or "off"))
 task.spawn(function()
     -- 1) arrived: tell the relay (it counts the hop and reserves this server)
